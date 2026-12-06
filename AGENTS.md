@@ -106,7 +106,7 @@ cd backend
 npm run lint
 npm test
 ```
-
+OpenCode uporablja plugin `.opencode/plugins/eslint-hook/index.js`, ki po urejanju datotek z orodji edit, write ali patch samodejno zažene `npm run lint` v mapi backend.
 Če je bila spremenjena logika pokritosti ali testi, po potrebi zaženi tudi `npm run test:coverage`. Če ukaza zaradi okolja ni mogoče izvesti, to jasno navedi v poročilu.
 
 ## 8. Zaščitene datoteke in odločitve
@@ -128,6 +128,12 @@ Za takšno spremembo najprej pojasni razlog, počakaj na potrditev in po potrebi
 - Ne izvajaj nevarnih ukazov za brisanje (npr. `rm -rf` nad projektnimi ali sistemskimi mapami).
 - Ne dodajaj `node_modules/`, `coverage/`, `.env` ali lokalnih baz v git.
 - Ne odpiraj na novo produkcijskih skrivnosti ali nastavitev brez izrecnega dovoljenja.
+- OpenCode uporablja opencode.jsonc za varnostna dovoljenja.
+- Branje občutljivih datotek (.env, zasebni ključi) je blokirano.
+- Spreminjanje občutljivih datotek je blokirano.
+- Nevarni ukazi, kot so rm -rf, git push --force in git reset --hard, so blokirani.
+- Izvajanje ostalih ukazov zahteva odobritev uporabnika.
+- OpenCode uporablja `opencode.jsonc` za varnostna dovoljenja in ESLint hook za samodejno preverjanje kode po urejanju datotek.
 
 ## 10. Prepovedane spremembe brez potrditve
 
