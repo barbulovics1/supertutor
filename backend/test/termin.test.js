@@ -13,6 +13,7 @@ const db = require('../models/database');
 require('../models/migracija');
 
 const termin = require('../models/termin');
+const obvestilo = require('../models/obvestilo');
 
 let tutorId;
 let studentId;
@@ -247,6 +248,177 @@ test('prepozna neobstoječ termin', () => {
   assert.equal(termin.jePreteklo(-1), false);
 });
 
+test('prekliče še nepotrjeno zahtevo in obvesti tutorja', () => {
+  const rezultat = termin.ustvariDostopnost(
+    tutorId, '2099-05-10', '10:00', '11:00'
+  );
+
+  const id = rezultat.lastInsertRowid;
+
+  termin.oddajZahtevo(
+    id, studentId, predmetId, 'JavaScript', 'online', 'Zoom'
+  );
+
+  const preklic = termin.prekliciZahtevo(id, studentId);
+  const shranjenTermin = termin.najdiPoId(id);
+
+  assert.equal(preklic.uspeh, true);
+  assert.equal(shranjenTermin.status, 'prost');
+  assert.equal(shranjenTermin.student_id, null);
+  assert.equal(shranjenTermin.predmet_id, null);
+  assert.equal(shranjenTermin.teme, null);
+  assert.equal(shranjenTermin.nacin_izvedbe, null);
+  assert.equal(shranjenTermin.lokacija_kontakt, null);
+
+  const obvestila = db.prepare(
+    'SELECT * FROM obvestilo WHERE uporabnik_id = ?'
+  ).all(tutorId);
+
+  assert.equal(obvestila.length, 1);
+  assert.match(obvestila[0].besedilo, /Miha Student je preklical\(a\) zahtevo/);
+});
+
+test('ne prekliče že potrjene zahteve', () => {
+  const rezultat = termin.ustvariDostopnost(
+    tutorId, '2099-05-10', '10:00', '11:00'
+  );
+
+  const id = rezultat.lastInsertRowid;
+
+  termin.oddajZahtevo(
+    id, studentId, predmetId, 'JavaScript', 'online', 'Zoom'
+  );
+  termin.potrdiZahtevo(id, tutorId);
+
+  const preklic = termin.prekliciZahtevo(id, studentId);
+  const shranjenTermin = termin.najdiPoId(id);
+
+  assert.equal(preklic.uspeh, false);
+  assert.equal(shranjenTermin.status, 'potrjen');
+  assert.equal(shranjenTermin.student_id, studentId);
+  assert.equal(
+    db.prepare('SELECT COUNT(*) AS stevilo FROM obvestilo').get().stevilo,
+    0
+  );
+});
+
+test('ne prekliče zahteve drugega študenta', () => {
+  const drugiStudent = db.prepare(`
+    INSERT INTO uporabnik
+    (ime, priimek, email, geslo_hash, vloga, smer)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `).run('Nina', 'Druga', 'nina@test.si', 'hash', 'student', 'FRI');
+
+  const rezultat = termin.ustvariDostopnost(
+    tutorId, '2099-05-10', '10:00', '11:00'
+  );
+
+  const id = rezultat.lastInsertRowid;
+
+  termin.oddajZahtevo(
+    id, studentId, predmetId, 'JavaScript', 'online', 'Zoom'
+  );
+
+  const preklic = termin.prekliciZahtevo(id, drugiStudent.lastInsertRowid);
+  const shranjenTermin = termin.najdiPoId(id);
+
+  assert.equal(preklic.uspeh, false);
+  assert.equal(shranjenTermin.status, 'caka_potrditev');
+  assert.equal(shranjenTermin.student_id, studentId);
+});
+
+test('ne prekliče dvakrat iste zahteve', () => {
+  const rezultat = termin.ustvariDostopnost(
+    tutorId, '2099-05-10', '10:00', '11:00'
+  );
+
+  const id = rezultat.lastInsertRowid;
+
+  termin.oddajZahtevo(
+    id, studentId, predmetId, 'JavaScript', 'online', 'Zoom'
+  );
+
+  const prviPreklic = termin.prekliciZahtevo(id, studentId);
+  const drugiPreklic = termin.prekliciZahtevo(id, studentId);
+
+  assert.equal(prviPreklic.uspeh, true);
+  assert.equal(drugiPreklic.uspeh, false);
+  assert.equal(termin.najdiPoId(id).status, 'prost');
+  assert.equal(
+    db.prepare('SELECT COUNT(*) AS stevilo FROM obvestilo').get().stevilo,
+    1
+  );
+});
+
+test('ne prekliče neobstoječe zahteve', () => {
+  const preklic = termin.prekliciZahtevo(-1, studentId);
+
+  assert.equal(preklic.uspeh, false);
+});
+
+test('ob napaki obvestila preklic zahteve v celoti razveljavi', () => {
+  const rezultat = termin.ustvariDostopnost(
+    tutorId, '2099-05-10', '10:00', '11:00'
+  );
+
+  const id = rezultat.lastInsertRowid;
+
+  termin.oddajZahtevo(
+    id, studentId, predmetId, 'JavaScript', 'online', 'Zoom'
+  );
+
+  const prvotniUstvari = obvestilo.ustvari;
+
+  obvestilo.ustvari = () => {
+    throw new Error('Napaka pri shranjevanju obvestila');
+  };
+
+  try {
+    const preklic = termin.prekliciZahtevo(id, studentId);
+    const shranjenTermin = termin.najdiPoId(id);
+
+    assert.equal(preklic.uspeh, false);
+    assert.ok(preklic.napaka);
+    assert.equal(shranjenTermin.status, 'caka_potrditev');
+    assert.equal(shranjenTermin.student_id, studentId);
+    assert.equal(shranjenTermin.predmet_id, predmetId);
+    assert.equal(shranjenTermin.teme, 'JavaScript');
+    assert.equal(shranjenTermin.nacin_izvedbe, 'online');
+    assert.equal(shranjenTermin.lokacija_kontakt, 'Zoom');
+    assert.equal(
+      db.prepare('SELECT COUNT(*) AS stevilo FROM obvestilo').get().stevilo,
+      0
+    );
+  } finally {
+    obvestilo.ustvari = prvotniUstvari;
+  }
+});
+
+test('vrne samo čakajoče zahteve izbranega študenta', () => {
+  const prvi = termin.ustvariDostopnost(
+    tutorId, '2099-05-10', '10:00', '11:00'
+  );
+  const drugi = termin.ustvariDostopnost(
+    tutorId, '2099-05-10', '12:00', '13:00'
+  );
+
+  termin.oddajZahtevo(
+    prvi.lastInsertRowid, studentId, predmetId, 'JavaScript', 'online', 'Zoom'
+  );
+  termin.oddajZahtevo(
+    drugi.lastInsertRowid, studentId, predmetId, 'Java', 'v_zivo', 'FERI'
+  );
+  termin.potrdiZahtevo(drugi.lastInsertRowid, tutorId);
+
+  const zahteve = termin.najdiCakajoceZahteveStudenta(studentId);
+
+  assert.equal(zahteve.length, 1);
+  assert.equal(zahteve[0].id, prvi.lastInsertRowid);
+  assert.equal(zahteve[0].predmet_naziv, 'Programiranje');
+  assert.equal(zahteve[0].tutor_ime, 'Ana');
+  assert.equal(zahteve[0].tutor_priimek, 'Tutor');
+});
+
 test('vrne potrjene termine študenta', () => {
   const rezultat = termin.ustvariDostopnost(
     tutorId, '2099-05-10', '10:00', '11:00'
@@ -358,8 +530,6 @@ test('pravilno prepozna pozno odpoved', () => {
 });
 
 test('obvestila lahko označimo kot prebrana', () => {
-  const obvestilo = require('../models/obvestilo');
-
   obvestilo.ustvari(tutorId, 'Testno obvestilo');
 
   assert.equal(obvestilo.najdiNeprebrana(tutorId).length, 1);

@@ -11,6 +11,7 @@
 | 5 | Priprava na srečanje | **Opravljeno** | Tutor vidi predmet, teme in prejšnje zapiske študenta. |
 | 6 | Zapisek po srečanju | **Opravljeno** | Zapisek se lahko doda po koncu termina in ga je mogoče urejati. |
 | 7 | Registracija in prijava | **Opravljeno** | Preverjanje fakultetnega e-poštnega naslova, gesla in preusmeritev po vlogi. |
+| 12 | Preklic nepotrjene zahteve | **Opravljeno** | Študent vidi svoje zahteve v stanju čakanja, jih lahko prekliče, termin se sprosti, tutor prejme obvestilo. Preklic je transakcijski. |
 
 Večina MVP funkcionalnosti je implementirana. Edina večja pomanjkljivost je manjkajoče obvestilo študentu ob potrditvi ali zavrnitvi zahteve.
 
@@ -18,7 +19,7 @@ Večina MVP funkcionalnosti je implementirana. Edina večja pomanjkljivost je ma
 
 ## 2. Ustreznost glede na uporabniške zgodbe
 
-Pregledala sem uporabniške zgodbe, povezane z MVP (US-01 do US-05).
+Pregledala sem uporabniške zgodbe, povezane z MVP (US-01 do US-05), ter dodano zgodbo US-16.
 
 | US | Opis | Status |
 |----|------|--------|
@@ -27,5 +28,6 @@ Pregledala sem uporabniške zgodbe, povezane z MVP (US-01 do US-05).
 | US-03 | Označevanje dostopnosti tutorja | **Izpolnjeno** |
 | US-04 | Zahteva za termin | **Izpolnjeno** |
 | US-05 | Potrditev ali zavrnitev zahteve | **Delno** (manjka obvestilo študentu) |
+| US-16 | Preklic nepotrjene zahteve | **Izpolnjeno** |
 
 Implementirane funkcionalnosti v večini primerov zadoščajo uporabniškim zgodbam. Edina odstopanja je pri US-05, kjer študent ne prejme obvestila o odločitvi tutorja.

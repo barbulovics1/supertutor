@@ -109,6 +109,54 @@ function odpoviStudent(terminId, studentId) {
   return { uspeh: true, pozna: !!pozna };
 }
 
+function najdiCakajoceZahteveStudenta(studentId) {
+  return db.prepare(`
+    SELECT termin.*, predmet.naziv AS predmet_naziv, uporabnik.ime AS tutor_ime, uporabnik.priimek AS tutor_priimek
+    FROM termin
+    JOIN predmet ON termin.predmet_id = predmet.id
+    JOIN uporabnik ON termin.tutor_id = uporabnik.id
+    WHERE termin.student_id = ? AND termin.status = 'caka_potrditev'
+    ORDER BY termin.datum, termin.zacetek
+  `).all(studentId);
+}
+
+const prekliciZahtevoTransakcija = db.transaction((terminId, studentId) => {
+  const t = db.prepare(`
+    SELECT termin.*, uporabnik.ime AS student_ime, uporabnik.priimek AS student_priimek
+    FROM termin
+    JOIN uporabnik ON termin.student_id = uporabnik.id
+    WHERE termin.id = ? AND termin.student_id = ? AND termin.status = 'caka_potrditev'
+  `).get(terminId, studentId);
+
+  if (!t) {
+    return { uspeh: false };
+  }
+
+  const rezultat = db.prepare(`
+    UPDATE termin
+    SET status = 'prost', student_id = NULL, predmet_id = NULL, teme = NULL,
+        nacin_izvedbe = NULL, lokacija_kontakt = NULL
+    WHERE id = ? AND student_id = ? AND status = 'caka_potrditev'
+  `).run(terminId, studentId);
+
+  if (rezultat.changes === 0) {
+    return { uspeh: false };
+  }
+
+  const besedilo = `${t.student_ime} ${t.student_priimek} je preklical(a) zahtevo za termin ${t.datum} ob ${t.zacetek}.`;
+  obvestilo.ustvari(t.tutor_id, besedilo);
+
+  return { uspeh: true };
+});
+
+function prekliciZahtevo(terminId, studentId) {
+  try {
+    return prekliciZahtevoTransakcija(terminId, studentId);
+  } catch {
+    return { uspeh: false, napaka: 'Zahteve ni bilo mogoče preklicati.' };
+  }
+}
+
 function najdiPotrjeneTermineStudenta(studentId) {
   return db.prepare(`
     SELECT termin.*, predmet.naziv AS predmet_naziv, uporabnik.ime AS tutor_ime, uporabnik.priimek AS tutor_priimek
@@ -161,6 +209,8 @@ module.exports = {
   zavrniZahtevo,
   izracunajPoznoOdpoved,
   odpoviStudent,
+  najdiCakajoceZahteveStudenta,
+  prekliciZahtevo,
   najdiPotrjeneTermineStudenta,
   najdiPotrjenTermin,
   jePreteklo,

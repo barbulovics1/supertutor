@@ -21,7 +21,8 @@ test('obstajajo vse glavne EJS-predloge', () => {
         'prijava.ejs',
         'registracija.ejs',
         'prosti-termini.ejs',
-        'tutor-dostopnost.ejs'
+        'tutor-dostopnost.ejs',
+        'moje-zahteve.ejs'
     ];
 
     for (const predloga of predloge) {
@@ -91,4 +92,49 @@ test('pravilno prikaže proste termine tutorja', () => {
     assert.match(html, /10:00/);
     assert.match(html, /11:00/);
     assert.match(html, /\/student\/zahteva\/1/);
+});
+
+test('pravilno prikaže čakajoče zahteve študenta s povezavo za preklic', () => {
+    const html = izrisiPredlogo('moje-zahteve.ejs', {
+        napaka: null,
+        zahteve: [
+            {
+                id: 5,
+                datum: '2026-12-01',
+                zacetek: '10:00',
+                konec: '11:00',
+                tutor_ime: 'Ana',
+                tutor_priimek: 'Novak',
+                predmet_naziv: 'Programiranje',
+                teme: 'Zanke in funkcije',
+                nacin_izvedbe: 'online',
+                lokacija_kontakt: 'Discord'
+            }
+        ]
+    });
+
+    assert.match(html, /<h1>Moje zahteve<\/h1>/);
+    assert.match(html, /Ana Novak/);
+    assert.match(html, /Programiranje/);
+    assert.match(html, /Zanke in funkcije/);
+    assert.match(html, /\/student\/zahteve\/5\/preklici/);
+    assert.match(html, /Prekliči zahtevo/);
+});
+
+test('prikaže prazno stanje in napako pri preklicu zahteve', () => {
+    const html = izrisiPredlogo('moje-zahteve.ejs', {
+        napaka: 'Zahteve ni mogoče preklicati.',
+        zahteve: []
+    });
+
+    assert.match(html, /Trenutno nimaš zahtev/);
+    assert.match(html, /Zahteve ni mogoče preklicati\./);
+});
+
+test('povezava do mojih zahtev je vidna na sorodnih straneh', () => {
+    const mojiTermini = izrisiPredlogo('moji-termini.ejs', { termini: [] });
+    const seznamTutorjev = izrisiPredlogo('seznam-tutorjev.ejs', { tutorji: [] });
+
+    assert.match(mojiTermini, /href="\/student\/zahteve"/);
+    assert.match(seznamTutorjev, /href="\/student\/zahteve"/);
 });

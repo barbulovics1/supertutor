@@ -193,3 +193,18 @@
 - Koordinator lahko odpove ali popravi kateri koli termin.
 - Koordinator lahko prebere zapiske katerega koli tutorja.
 - Koordinator ne more potrditi ali zavrniti zahteve namesto tutorja.
+
+## US-16
+**Povezana funkcionalnost:** 12 - Preklic nepotrjene zahteve
+
+**Uporabniška vloga:** Študent
+
+**User story:** Kot študent želim preklicati zahtevo, ki je tutor še ni potrdil, da je ne čakam zaman in se termin sprosti za druge študente.
+
+**Acceptance criteria:**
+- Študent vidi seznam svojih zahtev, ki še čakajo na potrditev tutorja.
+- Študent lahko prekliče samo svojo zahtevo, ki je v stanju `caka_potrditev`.
+- Po preklicu se termin vrne v stanje `prost`, podatki o zahtevi (študent, predmet, teme, način izvedbe, lokacija oziroma kontakt) pa se počistijo.
+- Tutor ob preklicu prejme obvestilo v aplikaciji.
+- Če je zahteva že potrjena, že preklicana ali pripada drugemu študentu, sistem preklic zavrne in podatkov ne spremeni.
+- Če shranjevanje obvestila spodleti, se celoten preklic razveljavi, tako da termin ostane v stanju `caka_potrditev`.
