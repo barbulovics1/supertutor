@@ -3,7 +3,7 @@
 ## Uporabniške vloge
 
 ### Študent
-- **Lahko:** se registrira s fakultetnim e-poštnim naslovom, pregleda proste termine svojih tutorjev, pošlje zahtevo za termin z izbranim predmetom, temami in načinom izvedbe (v živo ali online), odpove potrjen termin, vidi obvestilo o odločitvi tutorja.
+- **Lahko:** se registrira s fakultetnim e-poštnim naslovom, pregleda proste termine svojih tutorjev, pošlje zahtevo za termin z izbranim predmetom, temami in načinom izvedbe (v živo ali online), prekliče še nepotrjeno zahtevo, odpove potrjen termin, vidi obvestilo o odločitvi tutorja.
 - **Nima pravic:** ne vidi tutorjevega koledarja v celoti, ne vidi zapiskov o sebi (ali drugih študentov), ne more potrditi ali zavrniti zahteve, ne more urejati tutorjev ali predmetov.
 
 ### Tutor
@@ -30,6 +30,7 @@
 9. **Odpoved termina s strani tutorja**: tutor odpove potrjen termin, študent dobi obvestilo, termin se sprosti.
 10. **Ponavljajoči se termini**: tutor označi tedensko ponavljajočo dostopnost (npr. vsak torek ob 17h).
 11. **Evidenca opravljenih ur**: koordinator vidi, koliko ur je tutor opravil po predmetih v semestru.
+12. **Preklic nepotrjene zahteve**: študent lahko prekliče zahtevo, ki je tutor še ni potrdil; termin se sprosti, tutor pa prejme obvestilo.
 
 ## Kasnejše nadgradnje
 - Obvestila po e-pošti ob novi zahtevi, potrditvi ali odpovedi.

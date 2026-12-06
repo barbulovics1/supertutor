@@ -51,6 +51,7 @@ app.get('/student/pregled', zahtevajPrijavo, (req, res) => {
     Dobrodošel, ${req.session.uporabnik.ime}!<br>
     <a href="/student/tutorji">Poišči tutorja</a> |
     <a href="/student/termini">Moji termini</a> |
+    <a href="/student/zahteve">Moje zahteve</a> |
     <a href="/odjava">Odjava</a>
   `);
 });

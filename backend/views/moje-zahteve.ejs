@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8">
+  <title>Moje zahteve - SuperTutor</title>
+</head>
+<body>
+  <h1>Moje zahteve</h1>
+  <p>
+    <a href="/student/termini">Moji termini</a> |
+    <a href="/student/tutorji">Poišči tutorja</a> |
+    <a href="/odjava">Odjava</a>
+  </p>
+
+  <% if (napaka) { %>
+    <p style="color: red;"><%= napaka %></p>
+  <% } %>
+
+  <% if (zahteve.length === 0) { %>
+    <p>Trenutno nimaš zahtev, ki bi čakale na potrditev.</p>
+  <% } %>
+
+  <ul>
+    <% zahteve.forEach(z => { %>
+      <li>
+        <strong><%= z.datum %>, <%= z.zacetek %>–<%= z.konec %></strong><br>
+        Tutor: <%= z.tutor_ime %> <%= z.tutor_priimek %><br>
+        Predmet: <%= z.predmet_naziv %><br>
+        Teme: <%= z.teme %><br>
+        Način izvedbe: <%= z.nacin_izvedbe %> (<%= z.lokacija_kontakt %>)<br>
+
+        <form method="POST" action="/student/zahteve/<%= z.id %>/preklici" style="display:inline;">
+          <button type="submit">Prekliči zahtevo</button>
+        </form>
+      </li>
+      <hr>
+    <% }) %>
+  </ul>
+</body>
+</html>

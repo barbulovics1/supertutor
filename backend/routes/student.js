@@ -74,8 +74,28 @@ router.get('/student/termini', zahtevajStudenta, (req, res) => {
   res.render('moji-termini', { termini });
 });
 
+router.get('/student/zahteve', zahtevajStudenta, (req, res) => {
+  const zahteve = termin.najdiCakajoceZahteveStudenta(req.session.uporabnik.id);
+  res.render('moje-zahteve', { zahteve, napaka: null });
+});
+
+router.post('/student/zahteve/:id/preklici', zahtevajStudenta, (req, res) => {
+  const studentId = req.session.uporabnik.id;
+  const rezultat = termin.prekliciZahtevo(req.params.id, studentId);
+
+  if (!rezultat.uspeh) {
+    const zahteve = termin.najdiCakajoceZahteveStudenta(studentId);
+    return res.render('moje-zahteve', {
+      zahteve,
+      napaka: 'Zahteve ni mogoče preklicati, ker ne obstaja ali ne čaka več na potrditev.'
+    });
+  }
+
+  res.redirect('/student/zahteve');
+});
+
 router.post('/student/termin/:id/odpovej', zahtevajStudenta, (req, res) => {
-  const rezultat = termin.odpoviStudent(req.params.id, req.session.uporabnik.id);
+  termin.odpoviStudent(req.params.id, req.session.uporabnik.id);
   res.redirect('/student/termini');
 });
 

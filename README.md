@@ -21,6 +21,48 @@ Cevovod je sestavljen iz štirih faz:
 3. **Test (Testiranje in pokritost kode):** izvedejo se avtomatizirani testi ter ustvari poročilo o pokritosti kode, ki se shrani kot artefakt.
 4. **Deploy (Namestitev aplikacije):** Docker slika se objavi v GitHub Container Registry (GHCR), nato se prek Deploy Hook sproži namestitev na platformi Render.
 
+## Agentno programiranje
+
+Za agentno programiranje uporabljam orodje **OpenCode**, ki omogoča delo z AI-agentom neposredno v terminalu. Za implementacijo uporabljam model **DeepSeek V4.1 Flash Free**.
+
+### Zagon
+
+1. Namestim OpenCode.
+2. V korenski mapi projekta zaženem:
+
+   ```bash
+   opencode
+   ```
+
+3. Izberem konfigurirani model in agentu podam navodila za delo na projektu.
+
+### Konfiguracija agenta
+
+V projektu so uporabljene naslednje datoteke in nastavitve:
+
+- `AGENTS.md` – vsebuje splošna navodila za agenta, opis projekta, arhitekturo, ukaze za preverjanje kode in varnostne omejitve.
+- `.opencode/skills/supertutor-backend/SKILL.md` – vsebuje navodila in kontekst za delo na backendu aplikacije.
+- `.opencode/skills/supertutor-testing/SKILL.md` – vsebuje navodila za pisanje in izvajanje avtomatiziranih testov.
+- `opencode.jsonc` – vsebuje konfiguracijo OpenCode, dovoljenja in povezavo z MCP-strežnikom GitHub.
+- `.opencode/plugins/eslint-hook/index.js` – vsebuje vtičnik, ki po spremembah datotek samodejno zažene ESLint.
+
+### MCP
+
+Uporabljen je GitHub MCP-strežnik, ki agentu omogoča dostop do informacij o repozitoriju GitHub. Povezava je vzpostavljena prek OAuth, zato dostopni podatki niso zapisani neposredno v konfiguracijski datoteki.
+
+### Preverjanje kode
+
+Agent lahko izvaja preverjanje kode in teste z ukazi:
+
+```bash
+cd backend
+npm run lint
+npm test
+npm run test:coverage
+npm run build
+```
+
+ESLint se dodatno samodejno zažene po spremembah datotek prek konfiguriranega OpenCode vtičnika.
 
 ## Tehnologije
 
