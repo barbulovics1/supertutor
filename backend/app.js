@@ -6,6 +6,7 @@ require('./models/migracija'); // ustvari tabele ob zagonu, če še ne obstajajo
 const authRoutes = require('./routes/auth');
 const terminiRoutes = require('./routes/termini');
 const studentRoutes = require('./routes/student');
+const koordinatorRoutes = require('./routes/koordinator');
 
 const app = express();
 const PORT = 3000;
@@ -37,6 +38,7 @@ app.get('/', (req, res) => {
 app.use('/', authRoutes);
 app.use('/', terminiRoutes);
 app.use('/', studentRoutes);
+app.use('/', koordinatorRoutes);
 
 // Middleware, ki preveri, ali je uporabnik prijavljen
 function zahtevajPrijavo(req, res, next) {
@@ -64,9 +66,6 @@ app.get('/tutor/pregled', zahtevajPrijavo, (req, res) => {
     <a href="/odjava">Odjava</a>
   `);
 });
-
-app.get('/koordinator/pregled', zahtevajPrijavo, (req, res) => res.send('Dobrodošel, koordinator! <a href="/odjava">Odjava</a>'));
-
 
 app.listen(PORT, () => {
   console.log(`Strežnik teče na http://localhost:${PORT}`);
