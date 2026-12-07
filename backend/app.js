@@ -38,7 +38,6 @@ app.get('/', (req, res) => {
 app.use('/', authRoutes);
 app.use('/', terminiRoutes);
 app.use('/', studentRoutes);
-app.use('/', koordinatorRoutes);
 
 // Middleware, ki preveri, ali je uporabnik prijavljen
 function zahtevajPrijavo(req, res, next) {
@@ -67,6 +66,14 @@ app.get('/tutor/pregled', zahtevajPrijavo, (req, res) => {
   `);
 });
 
-app.listen(PORT, () => {
-  console.log(`Strežnik teče na http://localhost:${PORT}`);
-});
+// Koordinatorjev router je montiran za splošnima pregledoma študenta in tutorja,
+// da njegov middleware ne prestreže teh dveh poti.
+app.use('/', koordinatorRoutes);
+
+module.exports = app;
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Strežnik teče na http://localhost:${PORT}`);
+  });
+}
