@@ -1,25 +1,25 @@
 # Naloge: US-13 – Dodajanje tutorja
 
-Ta dokument pripravlja izvedbo US-13. V času nastanka dokumenta izvorna koda še ni bila spremenjena; naloge od T-02 dalje so načrtovane.
+Ta dokument pripravlja izvedbo US-13. Implementacija je zaključena; naloge od T-02 do T-14 so opravljene, T-15 (končno preverjanje kakovosti) še ni izvedena.
 
 ## Pregled nalog
 
 | ID | Naloga | Status |
 |---|---|---|
 | T-01 | Priprava specifikacije, načrta in seznama nalog | ✅ Opravljeno (dokumentacija) |
-| T-02 | Model predmetov: seznam, preverjanje in povezovanje | ☐ Načrtovano |
-| T-03 | Omejitev `najdiTutorje()` na potrebne stolpce | ☐ Načrtovano |
-| T-04 | Pomožne funkcije za e-pošto in začasno geslo | ☐ Načrtovano |
-| T-05 | Modelna funkcija `ustvariTutorja` s strogo validacijo | ☐ Načrtovano |
-| T-06 | Transakcijsko ustvarjanje tutorja in povezav z nadzorovano izjemo | ☐ Načrtovano |
-| T-07 | Koordinatorjev middleware in zaščita pregleda | ☐ Načrtovano |
-| T-08 | Avtomatizirani testi dostopa do koordinatorjevih poti | ☐ Načrtovano |
-| T-09 | Poti za obrazec in oddajo | ☐ Načrtovano |
-| T-10 | Povezava routerja v `app.js` | ☐ Načrtovano |
-| T-11 | Predlogi za obrazec in uspešen prikaz | ☐ Načrtovano |
-| T-12 | Modelni testi | ☐ Načrtovano |
-| T-13 | Testi pogledov | ☐ Načrtovano |
-| T-14 | Posodobitev projektne dokumentacije | ☐ Načrtovano |
+| T-02 | Model predmetov: seznam, preverjanje in povezovanje | ✅ Opravljeno |
+| T-03 | Omejitev `najdiTutorje()` na potrebne stolpce | ✅ Opravljeno |
+| T-04 | Pomožne funkcije za e-pošto in začasno geslo | ✅ Opravljeno |
+| T-05 | Modelna funkcija `ustvariTutorja` s strogo validacijo | ✅ Opravljeno |
+| T-06 | Transakcijsko ustvarjanje tutorja in povezav z nadzorovano izjemo | ✅ Opravljeno |
+| T-07 | Koordinatorjev middleware in zaščita pregleda | ✅ Opravljeno |
+| T-08 | Avtomatizirani testi dostopa do koordinatorjevih poti | ✅ Opravljeno |
+| T-09 | Poti za obrazec in oddajo | ✅ Opravljeno |
+| T-10 | Povezava routerja v `app.js` | ✅ Opravljeno |
+| T-11 | Predlogi za obrazec in uspešen prikaz | ✅ Opravljeno |
+| T-12 | Modelni testi | ✅ Opravljeno |
+| T-13 | Testi pogledov | ✅ Opravljeno |
+| T-14 | Posodobitev projektne dokumentacije | ✅ Opravljeno |
 | T-15 | Končno preverjanje kakovosti | ☐ Načrtovano |
 
 ---
@@ -533,8 +533,17 @@ Pričakovano:
 
 ## Opombe
 
-- Dokument je pripravljen pred implementacijo; izvorna koda v tem koraku ni bila spremenjena.
+- Dokument je bil pripravljen pred implementacijo in je zdaj usklajen z dejansko izvedbo.
 - Naloge ne vključujejo commita ali pusha.
 - Migracije se ne spreminjajo; nov seed uporabnik se ne dodaja.
 - CSRF zaščita in ponastavitev gesla sta dokumentirani kot omejitvi, ne pa del te zgodbe.
 - Za teste dostopa se ne dodajajo nove odvisnosti; uporablja se obstoječi `node:test`.
+
+## Rezultati preverjanja
+
+- `npm run lint` – brez napak.
+- `npm test` – 68/68 testov uspešnih.
+- Novi modelni testi v `backend/test/uporabnik.test.js` pokrivajo uspešno ustvarjanje, normalizacijo e-pošte, začasno geslo in bcrypt hash, vlogo `tutor`, povezave s predmeti, podvojeno e-pošto, napačno domeno, prazno izbiro, vse vrste neveljavnih ID-jev, neobstoječ predmet ter rollback brez delnih zapisov.
+- Testi middleware v `backend/test/koordinator.test.js` pokrivajo neprijavljenega uporabnika, študenta, tutorja, koordinatorja in manjkajočo sejo.
+- Testi pogledov v `backend/test/views.test.js` pokrivajo obrazec, ohranitev podatkov in izbranih predmetov, prikaz napake ter enkratni prikaz gesla brez gesla v povezavah ali obrazcih.
+- Končno preverjanje T-15 (`npm run test:coverage`, `npm run build`, ročni preizkus) še ni izvedeno.

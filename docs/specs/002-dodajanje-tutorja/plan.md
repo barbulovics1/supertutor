@@ -1,5 +1,7 @@
 # Tehnični načrt: US-13 – Dodajanje tutorja
 
+**Status:** Izpolnjeno (2026-12-06)
+
 ## 1. Povzetek
 
 Funkcionalnost se implementira v obstoječi arhitekturi:
@@ -503,3 +505,10 @@ Pričakovano:
 - `node --check` uspe za vse JavaScript datoteke.
 
 Opomba: `eslint.config.js` izključuje mapo `test/**`, zato morebitne slogovne posebnosti testov ne vplivajo na lint, vseeno pa naj bodo testi pisani v obstoječem slogu.
+
+### 13.1 Rezultati preverjanja
+
+- `npm run lint` – brez napak in opozoril.
+- `npm test` – 68/68 testov uspešnih.
+- Novi modelni testi so v `backend/test/uporabnik.test.js`, testi middleware v `backend/test/koordinator.test.js`, testi pogledov pa v `backend/test/views.test.js`.
+- Končno preverjanje kakovosti iz T-15 (pokritost in `npm run build`) še ni izvedeno.

@@ -8,7 +8,7 @@
 | Uporabniška zgodba | US-13 |
 | Funkcionalnost | vloga koordinatorja (upravljanje tutorjev) |
 | Uporabniška vloga | Koordinator |
-| Status | Načrtovano |
+| Status | Izpolnjeno (2026-12-06) |
 | Datum | 2026-12-06 |
 | Povezana dokumentacija | `docs/05-uporabniske-zgodbe.md`, `docs/02-funkcionalnosti-in-obseg.md`, `docs/03-podatkovni-model.md`, `docs/07-pregled-projekta.md` |
 
@@ -275,3 +275,12 @@ Validacija se izvaja na strežniku. HTML atribut `required` je le pomoč uporabn
 | Razvrščanje tutorjev | Priporočeno `ORDER BY priimek, ime`; ni nujno za AC. |
 | CSRF zaščita | Izven obsega; dokumentirati kot obstoječo omejitev. |
 | Ponastavitev gesla | Izven obsega; če koordinator geslo izgubi, račun ostane brez znanega gesla do kasnejše nadgradnje. |
+
+## 12. Rezultati preverjanja
+
+Implementacija US-13 je zaključena. V mapi `backend` so bili izvedeni:
+
+- `npm run lint` – brez napak;
+- `npm test` – 68/68 testov uspešnih (obstoječi testi ter novi modelni testi, testi middleware in testi pogledov).
+
+Modelni testi v `backend/test/uporabnik.test.js` pokrivajo uspešno ustvarjanje, normalizacijo e-pošte, bcrypt hash, vlogo `tutor`, povezave s predmeti, podvojeno e-pošto, napačno domeno, prazno izbiro, neveljavne in neobstoječe predmete ter rollback brez delnih zapisov. Testi middleware v `backend/test/koordinator.test.js` pokrivajo vse štiri primere dostopa in manjkajočo sejo. Testi pogledov v `backend/test/views.test.js` pokrivajo obrazec, ohranitev podatkov, napake in enkratni prikaz gesla.
